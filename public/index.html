@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123c35">
+    <title>Event Check-in</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <section id="login-view" class="login-panel">
+        <p class="eyebrow">EVENT ATTENDANCE</p>
+        <h1>Welcome to check-in</h1>
+        <p class="muted">Enter the event access code to open the shared attendance system.</p>
+        <form id="login-form">
+          <label for="access-code">Event access code</label>
+          <input id="access-code" name="code" type="password" autocomplete="current-password" required>
+          <button class="button button-primary full-width" type="submit">Continue</button>
+          <p id="login-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">EVENT ATTENDANCE</p>
+            <h1>Check-in hub</h1>
+          </div>
+          <button id="logout-button" class="button button-quiet" type="button">Lock</button>
+        </header>
+
+        <nav class="tabs" aria-label="Attendance sections">
+          <button class="tab active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="tab" data-view="scanner" type="button">Scan QR</button>
+        </nav>
+
+        <section id="dashboard-view">
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span class="summary-label">Checked in</span>
+              <strong id="checked-in-count">0</strong>
+            </article>
+            <article class="summary-card">
+              <span class="summary-label">On guest list</span>
+              <strong id="total-count">0</strong>
+            </article>
+            <article class="summary-card">
+              <span class="summary-label">Still expected</span>
+              <strong id="remaining-count">0</strong>
+            </article>
+          </div>
+
+          <aside id="data-warning" class="warning-panel" hidden></aside>
+
+          <section class="list-panel">
+            <div class="list-heading">
+              <div>
+                <h2>Guest list</h2>
+                <p class="muted">Attendance syncs automatically across connected devices.</p>
+              </div>
+            </div>
+            <div class="filters">
+              <label class="sr-only" for="search-input">Search guests</label>
+              <input id="search-input" type="search" placeholder="Search invitee name">
+              <label class="sr-only" for="category-filter">Filter by category</label>
+              <select id="category-filter">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <p id="dashboard-feedback" class="dashboard-feedback" role="status" hidden></p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Invitee</th><th>QR</th><th>Category</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="attendee-rows"></tbody>
+              </table>
+              <p id="empty-results" class="empty-state" hidden>No invitees match your search.</p>
+            </div>
+          </section>
+          <p class="sync-note"><span class="live-dot"></span> Live updates every 5 seconds</p>
+        </section>
+
+        <section id="scanner-view" hidden>
+          <div class="scanner-layout">
+            <div class="scanner-panel">
+              <h2>Scan an invitee QR code</h2>
+              <p class="muted">Allow camera access when prompted. On phones, open this page over HTTPS.</p>
+              <div id="qr-reader" aria-label="QR code camera view"></div>
+              <div class="scanner-actions">
+                <button id="start-camera" class="button button-primary" type="button">Start camera</button>
+                <button id="stop-camera" class="button button-secondary" type="button" disabled>Stop camera</button>
+              </div>
+              <form id="manual-form" class="manual-entry">
+                <label for="manual-id">Or enter the QR number</label>
+                <div class="manual-row">
+                  <input id="manual-id" inputmode="numeric" autocomplete="off" placeholder="e.g. 42" required>
+                  <button class="button button-secondary" type="submit">Check in</button>
+                </div>
+              </form>
+            </div>
+            <aside id="scan-result" class="scan-result empty-result" aria-live="polite">
+              <span class="result-icon" aria-hidden="true">QR</span>
+              <h2>Ready to scan</h2>
+              <p>Guest details and check-in status will appear here.</p>
+            </aside>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="/vendor/html5-qrcode/html5-qrcode.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
