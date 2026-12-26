@@ -89,6 +89,8 @@ function renderAttendees() {
         : `<button class="text-button name-checkin" data-id="${escapeHtml(attendee.id)}" type="button">Check in</button>`;
     return `<tr>
       <td class="guest-name">${escapeHtml(attendee.name)}</td>
+      <td>${escapeHtml(attendee.school)}</td>
+      <td>${escapeHtml(attendee.tableNumber)}</td>
       <td class="mono">${escapeHtml(attendee.id)}</td>
       <td>${escapeHtml(attendee.category)}</td>
       <td>${status}</td>
@@ -166,11 +168,18 @@ async function checkIn(id) {
     });
     const { attendee, alreadyCheckedIn, checkedInAt } = result;
     if (dashboardView.hidden) {
+      const details = [
+        attendee.category,
+        attendee.school ? `School: ${attendee.school}` : "",
+        attendee.tableNumber ? `Table Number: ${attendee.tableNumber}` : "",
+        `QR ${attendee.id}`,
+        alreadyCheckedIn ? `first checked in at ${formatTime(checkedInAt)}` : "",
+      ].filter(Boolean).join(" · ");
       showScanMessage(
         alreadyCheckedIn ? "scan-duplicate" : "scan-success",
         alreadyCheckedIn ? "Already checked in" : "Check-in complete",
         attendee.name,
-        `${attendee.category} · QR ${attendee.id}${alreadyCheckedIn ? ` · first checked in at ${formatTime(checkedInAt)}` : ""}`,
+        details,
       );
     } else {
       dashboardFeedback.className = `dashboard-feedback ${alreadyCheckedIn ? "feedback-warning" : "feedback-success"}`;

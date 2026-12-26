@@ -10,6 +10,7 @@ const port = Number(process.env.PORT || 3000);
 const accessCode = process.env.EVENT_ACCESS_CODE;
 const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const inviteeColumns = 'Numbers,Name,Category,School,"Table Number"';
 
 if (!accessCode) {
   throw new Error("Set EVENT_ACCESS_CODE to a private, hard-to-guess event access code.");
@@ -38,6 +39,8 @@ function normalizeInvitees(rows) {
     id: findColumn(rows[0], "Numbers"),
     name: findColumn(rows[0], "Name"),
     category: findColumn(rows[0], "Category"),
+    school: findColumn(rows[0], "School"),
+    tableNumber: findColumn(rows[0], "Table Number"),
   };
   const missingColumns = Object.entries(columns)
     .filter(([, column]) => !column)
@@ -50,10 +53,12 @@ function normalizeInvitees(rows) {
     const id = String(row[columns.id] ?? "").trim();
     const name = String(row[columns.name] ?? "").trim();
     const category = String(row[columns.category] ?? "").trim();
+    const school = String(row[columns.school] ?? "").trim();
+    const tableNumber = String(row[columns.tableNumber] ?? "").trim();
     if (!id || !name) {
       throw new Error(`Supabase table "Invitees" row ${index + 1} must have a QR number and name.`);
     }
-    return { id, name, category };
+    return { id, name, category, school, tableNumber };
   });
   invitees.sort((a, b) => {
     const numericDifference = Number(a.id) - Number(b.id);
@@ -67,7 +72,7 @@ function normalizeInvitees(rows) {
 async function loadInvitees() {
   const { data: rows, error } = await supabase
     .from("Invitees")
-    .select("Numbers,Name,Category");
+    .select(inviteeColumns);
   throwDatabaseError(error, "Invitees table lookup");
   if (!rows.length) {
     throw new Error(
@@ -80,7 +85,7 @@ async function loadInvitees() {
 async function searchInvitees(name) {
   const { data: rows, error } = await supabase
     .from("Invitees")
-    .select("Numbers,Name,Category")
+    .select(inviteeColumns)
     .ilike("Name", `%${name}%`)
     .limit(200);
   throwDatabaseError(error, "Invitee name search");
@@ -90,7 +95,7 @@ async function searchInvitees(name) {
 async function findInviteesById(id) {
   const { data: rows, error } = await supabase
     .from("Invitees")
-    .select("Numbers,Name,Category")
+    .select(inviteeColumns)
     .eq("Numbers", id);
   throwDatabaseError(error, "Invitee QR lookup");
   return normalizeInvitees(rows);

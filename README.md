@@ -2,12 +2,12 @@
 
 A shared QR check-in app for invitees in the Supabase `Invitees` table. Run it as a web service, then open the same HTTPS address on the management laptop and the phones used for scanning. Check-ins are stored separately in the Supabase `attendance` table and appear on the dashboard automatically.
 
-The app loads the `Numbers`, `Name`, and `Category` columns for the guest list. Other invitee fields (such as phone numbers, emails, or dates of birth) are not sent to browsers.
+The app loads the `Numbers`, `Name`, `Category`, `School`, and `Table Number` columns for the guest list. School and table number values can be blank for an invitee. Other invitee fields (such as phone numbers, emails, or dates of birth) are not sent to browsers.
 
 ## Run locally
 
 1. Install Node.js 20 or newer.
-2. Ensure your populated Supabase `Invitees` table has `Numbers`, `Name`, and `Category` columns. In the Supabase SQL Editor, run the SQL in [`supabase/schema.sql`](./supabase/schema.sql) to create the separate attendance table.
+2. Ensure your populated Supabase `Invitees` table has `Numbers`, `Name`, `Category`, `School`, and `Table Number` columns. School values can be blank. In the Supabase SQL Editor, run the SQL in [`supabase/schema.sql`](./supabase/schema.sql) to create the separate attendance table.
 3. Copy `.env.example` to `.env`. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` using your Supabase project's API URL and server-only secret key. The server also accepts the legacy `SUPABASE_SERVICE_ROLE_KEY` variable.
 4. Set a private event access code as `EVENT_ACCESS_CODE` in `.env`, then install dependencies and start the app:
 
